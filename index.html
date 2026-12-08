@@ -1,275 +1,1490 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mouza Calculator - Mostakim Ahamed</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mostakim Ahamed - Deed Writer</title>
+    <style>
+        body {
+            font-family: 'SolaimanLipi', Arial, sans-serif;
+            background: linear-gradient(180deg, #e03e78 0%, #5c001e 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            margin: 0;
+            padding: 8px;
+            color: #333;
+            box-sizing: border-box;
+        }
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: linear-gradient(160deg, #7c1d4b 0%, #b8295a 55%, #8d1b46 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
+        /* অ্যাক্সেস লক স্ক্রিন */
+        #accessGate {
+            min-height: calc(100vh - 16px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        .gate-card {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid rgba(255, 255, 255, 0.28);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+            box-sizing: border-box;
+        }
+        .gate-title {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #4a0018;
+            background-color: #ffd1e3;
+            border: 1.5px solid #4a0018;
+            border-radius: 10px;
+            padding: 8px;
+            margin-bottom: 12px;
+        }
+        .gate-status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.55;
+            display: none;
+        }
+        .gate-status.error {
+            display: block;
+            background: #ffe6ee;
+            color: #7a0026;
+            border: 1px solid #b5074e;
+        }
+        .gate-status.info {
+            display: block;
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffc107;
+        }
+        .phone-link {
+            color: inherit;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        .header .phone-link,
+        .modal-header .phone-link {
+            color: #ffffff;
+        }
+        .logout-mini-btn {
+            margin-top: 12px;
+            background: rgba(41, 0, 20, 0.75);
+            color: #fff5f8;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+        }
 
-    .card {
-      width: 100%;
-      max-width: 440px;
-      background: #e69ab0;
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
-    }
+        #mainApp {
+            display: none;
+        }
 
-    .banner {
-      background: linear-gradient(135deg, #4b1535 0%, #7d1d4a 65%, #3b102a 100%);
-      color: #ffffff;
-      border-radius: 12px;
-      padding: 18px 14px;
-      text-align: center;
-      margin-bottom: 14px;
-    }
-
-    .banner h1 {
-      margin: 0 0 4px;
-      font-size: 22px;
-    }
-
-    .banner .role {
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    .banner .meta {
-      font-size: 13px;
-      line-height: 1.5;
-      opacity: 0.95;
-    }
-
-    .section-pill {
-      background: #f6c2d1;
-      color: #4a0e28;
-      font-weight: 700;
-      font-size: 16px;
-      text-align: center;
-      padding: 10px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-    }
-
-    .field-label {
-      color: #ffffff;
-      font-size: 14px;
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .code-input {
-      width: 100%;
-      padding: 12px 14px;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      border: 2px solid #2b0918;
-      border-radius: 10px;
-      background: #ffffff;
-      color: #1f1f1f;
-      margin-bottom: 12px;
-    }
-
-    .verify-btn {
-      width: 100%;
-      padding: 12px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #ffffff;
-      background: #4a0924;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      margin-bottom: 12px;
-    }
-
-    .verify-btn:hover {
-      background: #330518;
-    }
-
-    .status-box {
-      background: #f9d8e2;
-      color: #7a1437;
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-      font-size: 14px;
-      line-height: 1.5;
-      font-weight: 600;
-    }
-
-    .call-link {
-      display: inline-block;
-      margin-top: 6px;
-      color: #4a0924;
-      font-weight: 800;
-      font-size: 15px;
-      text-decoration: underline;
-    }
-
-    #calculatorApp {
-      display: none;
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 18px;
-      width: 100%;
-      max-width: 560px;
-      color: #1f2937;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
-    }
-  </style>
+        .container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(6px);
+            padding: 12px;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-sizing: border-box;
+        }
+        .header {
+            text-align: center;
+            background: linear-gradient(rgba(45, 0, 20, 0.28), rgba(45, 0, 20, 0.42)),
+                        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 500'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff1e7a'/%3E%3Cstop offset='55%25' stop-color='%23ff5ca8'/%3E%3Cstop offset='100%25' stop-color='%23ff99c8'/%3E%3C/linearGradient%3E%3ClinearGradient id='water' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff7eb6'/%3E%3Cstop offset='100%25' stop-color='%23d81b60'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='500' fill='url(%23sky)'/%3E%3Cg fill='%23fff3f8' opacity='0.55'%3E%3Cellipse cx='260' cy='115' rx='75' ry='22'/%3E%3Cellipse cx='295' cy='102' rx='50' ry='18'/%3E%3Cellipse cx='980' cy='95' rx='85' ry='24'/%3E%3Cellipse cx='1015' cy='80' rx='55' ry='18'/%3E%3Cellipse cx='560' cy='155' rx='55' ry='15'/%3E%3C/g%3E%3Ccircle cx='790' cy='255' r='82' fill='%23fff8fb' opacity='0.95'/%3E%3Cg stroke='%23ffe6f0' stroke-width='2' opacity='0.45'%3E%3Cline x1='790' y1='255' x2='610' y2='120'/%3E%3Cline x1='790' y1='255' x2='680' y2='95'/%3E%3Cline x1='790' y1='255' x2='790' y2='80'/%3E%3Cline x1='790' y1='255' x2='900' y2='95'/%3E%3Cline x1='790' y1='255' x2='975' y2='125'/%3E%3C/g%3E%3Cpath d='M0 320 Q280 235 560 305 T1200 280 L1200 500 L0 500 Z' fill='%23e01168'/%3E%3Cpath d='M0 355 Q340 285 680 340 T1200 325 L1200 500 L0 500 Z' fill='%23b5074e'/%3E%3Cpath d='M480 340 L1200 330 L1200 500 L420 500 Z' fill='url(%23water)'/%3E%3Cpath d='M0 355 Q270 330 560 390 Q690 420 630 500 L0 500 Z' fill='%23c80858'/%3E%3Cg fill='%23880038'%3E%3Cpath d='M185 350 L198 350 L198 250 L185 250 Z'/%3E%3Ccircle cx='190' cy='215' r='68'/%3E%3Ccircle cx='145' cy='235' r='52'/%3E%3Ccircle cx='238' cy='232' r='55'/%3E%3Ccircle cx='192' cy='185' r='50'/%3E%3C/g%3E%3Cg%3E%3Cpolygon points='135,345 235,305 335,345' fill='%239c0647'/%3E%3Crect x='150' y='345' width='170' height='62' fill='%23fff5f9'/%3E%3Crect x='225' y='365' width='26' height='42' fill='%23880038'/%3E%3Crect x='172' y='362' width='24' height='22' fill='%23880038'/%3E%3Crect x='274' y='362' width='24' height='22' fill='%23880038'/%3E%3C/g%3E%3Cg fill='%237a0032'%3E%3Crect x='1060' y='245' width='10' height='115'/%3E%3Cellipse cx='1065' cy='240' rx='38' ry='10' transform='rotate(-15 1065 240)'/%3E%3Cellipse cx='1065' cy='240' rx='38' ry='10' transform='rotate(20 1065 240)'/%3E%3Cellipse cx='1065' cy='240' rx='35' ry='9' transform='rotate(-40 1065 240)'/%3E%3Cpolygon points='965,355 1020,332 1075,355'/%3E%3Crect x='975' y='355' width='90' height='36' fill='%23ffe6f0'/%3E%3C/g%3E%3Cg fill='%23660029'%3E%3Cpath d='M0 420 Q120 405 220 500 L0 500 Z'/%3E%3Cpath d='M980 500 Q1090 420 1200 435 L1200 500 Z'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;
+            border-bottom: 3px solid #4a0018;
+            border-radius: 12px;
+            padding: 16px 10px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+        }
+        .header h2 {
+            margin: 0 0 4px 0;
+            color: #ffffff;
+            font-size: 22px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6);
+        }
+        .header p {
+            margin: 2px 0;
+            font-size: 13px;
+            color: #fff5f8;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+        }
+        .btn-container {
+            margin-bottom: 10px;
+        }
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .btn-row .main-btn {
+            flex: 1;
+        }
+        .main-btn {
+            position: relative;
+            overflow: hidden;
+            color: #ffffff;
+            background: linear-gradient(180deg, #68133d 0%, #3d0420 52%, #290014 100%);
+            border: 1.5px solid #2b0014;
+            padding: 13px 12px;
+            font-size: 14.5px;
+            font-weight: bold;
+            border-radius: 16px;
+            cursor: pointer;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            text-shadow: 0 1.5px 2px #000000, 0 0 3px rgba(0,0,0,0.9);
+            box-shadow:
+                0 5px 10px rgba(0, 0, 0, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.45),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+        .main-btn::before {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 6px;
+            right: 6px;
+            height: 46%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 100%);
+            border-radius: 12px 12px 20px 20px;
+            pointer-events: none;
+        }
+        .main-btn:hover {
+            filter: brightness(1.1);
+        }
+        .main-btn:active {
+            transform: scale(0.97);
+            box-shadow:
+                0 2px 5px rgba(0, 0, 0, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.35);
+        }
+        .search-box-container {
+            margin-bottom: 12px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #4a0018;
+            border: 2.5px solid #4a0018;
+            border-radius: 14px;
+            box-sizing: border-box;
+            outline: none;
+            background-color: #ffd1e3;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+        }
+        .search-input::placeholder {
+            color: #7a143a;
+            font-weight: normal;
+        }
+        .search-input:focus {
+            border-color: #2b0014;
+            background-color: #ffc2da;
+            box-shadow: 0 0 8px rgba(74, 0, 24, 0.55);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.68);
+            overflow-y: auto;
+            padding: 10px;
+            box-sizing: border-box;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: linear-gradient(180deg, #e03e78 0%, #5c001e 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.28);
+            margin: auto;
+            padding: 15px;
+            width: 100%;
+            max-width: 520px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .close-modal {
+            color: #ffffff;
+            position: absolute;
+            right: 22px;
+            top: 16px;
+            font-size: 26px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10;
+            line-height: 1;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+        }
+        .close-modal:hover {
+            color: #ffd1e3;
+        }
+        .modal-header {
+            text-align: center;
+            background: linear-gradient(rgba(45, 0, 20, 0.34), rgba(45, 0, 20, 0.48)),
+                        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 500'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff1e7a'/%3E%3Cstop offset='55%25' stop-color='%23ff5ca8'/%3E%3Cstop offset='100%25' stop-color='%23ff99c8'/%3E%3C/linearGradient%3E%3ClinearGradient id='water' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff7eb6'/%3E%3Cstop offset='100%25' stop-color='%23d81b60'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='500' fill='url(%23sky)'/%3E%3Cg fill='%23fff3f8' opacity='0.55'%3E%3Cellipse cx='260' cy='115' rx='75' ry='22'/%3E%3Cellipse cx='295' cy='102' rx='50' ry='18'/%3E%3Cellipse cx='980' cy='95' rx='85' ry='24'/%3E%3Cellipse cx='1015' cy='80' rx='55' ry='18'/%3E%3Cellipse cx='560' cy='155' rx='55' ry='15'/%3E%3C/g%3E%3Ccircle cx='790' cy='255' r='82' fill='%23fff8fb' opacity='0.95'/%3E%3Cg stroke='%23ffe6f0' stroke-width='2' opacity='0.45'%3E%3Cline x1='790' y1='255' x2='610' y2='120'/%3E%3Cline x1='790' y1='255' x2='680' y2='95'/%3E%3Cline x1='790' y1='255' x2='790' y2='80'/%3E%3Cline x1='790' y1='255' x2='900' y2='95'/%3E%3Cline x1='790' y1='255' x2='975' y2='125'/%3E%3C/g%3E%3Cpath d='M0 320 Q280 235 560 305 T1200 280 L1200 500 L0 500 Z' fill='%23e01168'/%3E%3Cpath d='M0 355 Q340 285 680 340 T1200 325 L1200 500 L0 500 Z' fill='%23b5074e'/%3E%3Cpath d='M480 340 L1200 330 L1200 500 L420 500 Z' fill='url(%23water)'/%3E%3Cpath d='M0 355 Q270 330 560 390 Q690 420 630 500 L0 500 Z' fill='%23c80858'/%3E%3Cg fill='%23880038'%3E%3Cpath d='M185 350 L198 350 L198 250 L185 250 Z'/%3E%3Ccircle cx='190' cy='215' r='68'/%3E%3Ccircle cx='145' cy='235' r='52'/%3E%3Ccircle cx='238' cy='232' r='55'/%3E%3Ccircle cx='192' cy='185' r='50'/%3E%3C/g%3E%3Cg%3E%3Cpolygon points='135,345 235,305 335,345' fill='%239c0647'/%3E%3Crect x='150' y='345' width='170' height='62' fill='%23fff5f9'/%3E%3Crect x='225' y='365' width='26' height='42' fill='%23880038'/%3E%3Crect x='172' y='362' width='24' height='22' fill='%23880038'/%3E%3Crect x='274' y='362' width='24' height='22' fill='%23880038'/%3E%3C/g%3E%3Cg fill='%237a0032'%3E%3Crect x='1060' y='245' width='10' height='115'/%3E%3Cellipse cx='1065' cy='240' rx='38' ry='10' transform='rotate(-15 1065 240)'/%3E%3Cellipse cx='1065' cy='240' rx='38' ry='10' transform='rotate(20 1065 240)'/%3E%3Cellipse cx='1065' cy='240' rx='35' ry='9' transform='rotate(-40 1065 240)'/%3E%3Cpolygon points='965,355 1020,332 1075,355'/%3E%3Crect x='975' y='355' width='90' height='36' fill='%23ffe6f0'/%3E%3C/g%3E%3Cg fill='%23660029'%3E%3Cpath d='M0 420 Q120 405 220 500 L0 500 Z'/%3E%3Cpath d='M980 500 Q1090 420 1200 435 L1200 500 Z'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;
+            border: 1.5px solid #4a0018;
+            border-radius: 12px;
+            padding: 12px 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+        .modal-header h3 {
+            margin: 0 0 4px 0;
+            color: #ffffff;
+            font-size: 19px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.65);
+        }
+        .modal-header .title-p {
+            margin: 2px 0;
+            font-size: 13px;
+            color: #fff5f8;
+            font-weight: bold;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+        }
+        .modal-header .address-p {
+            margin: 2px 0;
+            font-size: 12px;
+            color: #fff5f8;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+        }
+        .modal-sub-title {
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+            color: #4a0018;
+            margin-bottom: 10px;
+            background-color: #ffd1e3;
+            border: 1.5px solid #4a0018;
+            padding: 7px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        .gate-card label,
+        .modal-content label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+        }
+        select, input {
+            width: 100%;
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 1.5px solid #4a0018;
+            border-radius: 10px;
+            box-sizing: border-box;
+            background-color: #fff5f8;
+            color: #2b0014;
+            font-weight: bold;
+        }
+        .add-btn {
+            background: linear-gradient(180deg, #68133d 0%, #3d0420 55%, #290014 100%);
+            color: white;
+            border: 1.5px solid #2b0014;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 14px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 4px;
+            box-sizing: border-box;
+            text-shadow: 0 1px 2px #000000;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.4);
+        }
+        .add-btn:hover {
+            filter: brightness(1.1);
+        }
+        .action-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .action-btn {
+            flex: 1;
+            border: 1px solid rgba(255,255,255,0.25);
+            padding: 9px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 14px;
+            cursor: pointer;
+            color: white;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+        }
+        .copy-btn {
+            background-color: #17a2b8;
+        }
+        .copy-btn:hover {
+            background-color: #138496;
+        }
+        .reset-btn {
+            background-color: #6c757d;
+        }
+        .reset-btn:hover {
+            background-color: #5a6268;
+        }
+        .table-responsive {
+            margin-top: 10px;
+            overflow-x: auto;
+            border-radius: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff5f8;
+            font-size: 12px;
+            table-layout: fixed;
+        }
+        th, td {
+            border: 1px solid #f2b8ce;
+            padding: 6px 4px;
+            text-align: center;
+            word-wrap: break-word;
+            color: #2b0014;
+        }
+        th {
+            background-color: #3d0420;
+            color: white;
+            white-space: nowrap;
+        }
+        .del-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 3px 7px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        .del-btn:hover {
+            background-color: #c82333;
+        }
+        .total-box {
+            background: #fff5f8;
+            padding: 8px;
+            border-left: 5px solid #28a745;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #2b0014;
+            text-align: right;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .fee-box {
+            background: #fff3cd;
+            padding: 8px;
+            border-left: 5px solid #ffc107;
+            border-radius: 8px;
+            margin-top: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #856404;
+            text-align: right;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .status-toast {
+            display: none;
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #212529;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            z-index: 2000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+    </style>
 </head>
 <body>
 
-  <!-- অ্যাক্সেস যাচাই স্ক্রিন -->
-  <div class="card" id="accessScreen">
-    <div class="banner">
-      <h1>Mostakim Ahamed</h1>
-      <div class="role">Deed Writer</div>
-      <div class="meta">
-        সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী<br />
-        সনদ নং ১৯৮ | যোগাযোগ:
-        <a href="tel:01721725017" style="color: #ffd6e4; font-weight: 700; text-decoration: underline;">
-          ০১৭২১৭২৫০১৭
-        </a>
-      </div>
+<!-- Firebase অ্যাক্সেস যাচাই স্ক্রিন -->
+<div id="accessGate">
+    <div class="gate-card">
+        <div class="modal-header">
+            <h3>Mostakim Ahamed</h3>
+            <p class="title-p">Deed Writer</p>
+            <p class="address-p">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
+            <p class="address-p">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
+        </div>
+        <div class="gate-title">অ্যাক্সেস যাচাইকরণ</div>
+        <div class="form-group">
+            <label>আপনার অনুমোদিত অ্যাক্সেস কোড লিখুন:</label>
+            <input type="text" id="accessCodeInput" placeholder="যেমন: PUTHIA198" autocomplete="off">
+        </div>
+        <button class="add-btn" id="verifyAccessBtn" onclick="handleVerifyCode()">অ্যাক্সেস যাচাই করুন</button>
+        <div id="gateStatusBox" class="gate-status"></div>
     </div>
+</div>
 
-    <div class="section-pill">অ্যাক্সেস যাচাইকরণ</div>
+<!-- মূল অ্যাপ -->
+<div id="mainApp">
+    <div class="container">
+        <div class="header">
+            <h2>Mostakim Ahamed</h2>
+            <p><strong>Deed Writer</strong></p>
+            <p>সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
+            <p>সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
+        </div>
 
-    <label class="field-label" for="accessCodeInput">আপনার অনুমোদিত অ্যাক্সেস কোড লিখুন:</label>
-    <input
-      type="text"
-      id="accessCodeInput"
-      class="code-input"
-      placeholder="যেমন: PUTHIA198"
-      autocomplete="off"
-    />
+        <!-- ১টি সিঙ্গেল -> ২টি পাশাপাশি প্যাটার্ন -->
+        <div class="btn-container">
+            <button class="main-btn" onclick="openModal('safKoblaBox')">সাফ কবলা দলিলের আদায়</button>
+        </div>
 
-    <button type="button" class="verify-btn" id="verifyBtn">
-      অ্যাক্সেস যাচাই করুন
-    </button>
+        <div class="btn-row">
+            <button class="main-btn" onclick="openModal('hebaBox')">হেবা ঘোষণা দলিলের আদায়</button>
+            <button class="main-btn" onclick="openModal('bontonBox')">বন্টন দলিল আদায়</button>
+        </div>
 
-    <div class="status-box" id="statusBox">
-      এই কোডটি অনুমোদিত নয় বা বন্ধ করা হয়েছে।<br />
-      অনুমতির জন্য যোগাযোগ করুন:<br />
-      <a href="tel:01721725017" class="call-link">০১৭২১৭২৫০১৭ (কলে যেতে চাপ দিন)</a>
+        <!-- মৌজা সার্চ বক্স -->
+        <div class="search-box-container">
+            <input type="text" id="mouzaSearchInput" class="search-input" placeholder="🔍 মৌজার নাম বা নম্বর (বাংলা বা ইংরেজি) লিখে খুঁজুন..." oninput="filterMouzas()">
+        </div>
+
+        <!-- মৌজা বাটন লিস্ট -->
+        <div id="mouzaListContainer"></div>
+
+        <button class="logout-mini-btn" onclick="lockAppSession()">🔒 অ্যাক্সেস কোড পরিবর্তন / লক করুন</button>
     </div>
-  </div>
+</div>
 
-  <!-- মূল মৌজা ক্যালকুলেটর স্ক্রিন -->
-  <div id="calculatorApp">
-    <h2>মৌজা ক্যালকুলেটর</h2>
-    <p>অ্যাক্সেস সফলভাবে যাচাই হয়েছে।</p>
+<!-- ডায়নামিক মোডাল কন্টেইনার -->
+<div id="dynamicModalsContainer"></div>
 
-    <!-- এখানে আপনার মূল মৌজা ক্যালকুলেটরের HTML ও JS কোড বসান -->
+<!-- বন্টন দলিলের পপ-আপ বক্স -->
+<div id="bontonBox" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('bontonBox')">&times;</span>
+        <div class="modal-header">
+            <h3>Mostakim Ahamed</h3>
+            <p class="title-p">Deed Writer</p>
+            <p class="address-p">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
+            <p class="address-p">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
+        </div>
+        <div class="modal-sub-title">বন্টন দলিল আদায়</div>
+        <div class="form-group">
+            <label>জমির পরিমাণ (বিঘা):</label>
+            <input type="number" step="any" min="0" id="bontonBigha" placeholder="বিঘা লিখুন (যেমন: ১, ২, ৫...)" oninput="calculateBontonFee()">
+        </div>
+        <div class="fee-box" id="bontonFeeBox" style="font-size: 14px; margin-top: 15px; text-align: left; line-height: 1.6;">
+            সমিতি: ০ টাকা<br>
+            অফিস: ০ টাকা<br>
+            <strong>মোট আদায়: ০ টাকা</strong>
+        </div>
+    </div>
+</div>
 
-  </div>
+<!-- সাফ কবলা দলিলের পপ-আপ বক্স -->
+<div id="safKoblaBox" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('safKoblaBox')">&times;</span>
+        <div class="modal-header">
+            <h3>Mostakim Ahamed</h3>
+            <p class="title-p">Deed Writer</p>
+            <p class="address-p">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
+            <p class="address-p">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
+        </div>
+        <div class="modal-sub-title">সাফ কবলা দলিলের আদায়</div>
+        <div class="form-group">
+            <label>মোট বাজারমূল্য (টাকা):</label>
+            <input type="number" step="any" min="0" id="safValueInput" placeholder="বাজারমূল্য লিখুন..." oninput="calculateSafKoblaFee()">
+        </div>
+        <div class="fee-box" id="safFeeBox" style="text-align: center; font-size: 16px; margin-top: 15px;">
+            আদায়ের পরিমাণ: ০ টাকা
+        </div>
+    </div>
+</div>
 
-  <script>
-    const DB_BASE_URL = "https://my-mowja-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const DEVICE_STORAGE_KEY = "mowja_device_id_v1";
-    const SAVED_CODE_KEY = "mowja_saved_code_v1";
+<!-- হেবা ঘোষণা দলিলের পপ-আপ বক্স -->
+<div id="hebaBox" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('hebaBox')">&times;</span>
+        <div class="modal-header">
+            <h3>Mostakim Ahamed</h3>
+            <p class="title-p">Deed Writer</p>
+            <p class="address-p">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
+            <p class="address-p">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
+        </div>
+        <div class="modal-sub-title">হেবা ঘোষণা দলিলের আদায়</div>
+        <div class="form-group">
+            <label>জমির পরিমাণ (শতক):</label>
+            <input type="number" step="any" min="0" id="hebaSotok" placeholder="শতক লিখুন (যেমন: ৫, ১২, ২.৫...)" oninput="calculateHebaFee()">
+        </div>
+        <div class="fee-box" id="hebaFeeBox" style="text-align: center; font-size: 16px; margin-top: 15px;">
+            আদায়ের পরিমাণ: ০ টাকা
+        </div>
+    </div>
+</div>
 
-    function getDeviceId() {
-      let id = localStorage.getItem(DEVICE_STORAGE_KEY);
-      if (!id) {
-        id = "DEV-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).substring(2, 7).toUpperCase();
-        localStorage.setItem(DEVICE_STORAGE_KEY, id);
-      }
-      return id;
+<div id="statusToast" class="status-toast"></div>
+
+<script>
+    const SUPPORT_PHONE_DISPLAY = "০১৭২১৭২৫০১৭";
+    const SUPPORT_PHONE_HREF = "tel:01721725017";
+
+    // My Mowja Pro - Firebase Realtime Database Configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyAUwBKBmI7E1JH9cJyfjDuf9PE3kGKVRLI",
+        authDomain: "my-mowja.firebaseapp.com",
+        databaseURL: "https://my-mowja-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "my-mowja",
+        storageBucket: "my-mowja.firebasestorage.app",
+        messagingSenderId: "965445252472",
+        appId: "1:965445252472:web:74038a52cf39f779f8048d",
+        measurementId: "G-KYVVF8EDT5"
+    };
+
+    const SAVED_CODE_KEY = "mostakim_mouza_access_code";
+    const DEVICE_ID_KEY = "mostakim_mouza_device_id";
+
+    function getOrCreateDeviceId() {
+        let deviceId = localStorage.getItem(DEVICE_ID_KEY);
+        if (!deviceId) {
+            if (window.crypto && typeof window.crypto.randomUUID === "function") {
+                deviceId = "DEV-" + window.crypto.randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase();
+            } else {
+                deviceId = "DEV-" + Math.random().toString(36).substring(2, 10).toUpperCase() + Date.now().toString(36).toUpperCase();
+            }
+            localStorage.setItem(DEVICE_ID_KEY, deviceId);
+        }
+        return deviceId;
     }
 
-    function showCalculator() {
-      document.getElementById("accessScreen").style.display = "none";
-      document.getElementById("calculatorApp").style.display = "block";
+    function setGateStatusHtml(html, type) {
+        const box = document.getElementById("gateStatusBox");
+        box.innerHTML = html;
+        box.className = "gate-status " + (type || "");
     }
 
-    function showDenied(customMessageHtml) {
-      const box = document.getElementById("statusBox");
-      box.innerHTML = customMessageHtml || `
-        এই কোডটি অনুমোদিত নয় বা বন্ধ করা হয়েছে।<br />
-        অনুমতির জন্য যোগাযোগ করুন:<br />
-        <a href="tel:01721725017" class="call-link">০১৭২১৭২৫০১৭ (কলে যেতে চাপ দিন)</a>
-      `;
+    function buildContactHtml(prefixText) {
+        return `${prefixText} <a href="${SUPPORT_PHONE_HREF}" class="phone-link">${SUPPORT_PHONE_DISPLAY}</a>`;
     }
 
-    async function verifyAccessCode(rawCode) {
-      const code = (rawCode || "").trim().toUpperCase();
-      if (!code) {
-        showDenied("অনুগ্রহ করে অ্যাক্সেস কোড লিখুন।<br /><a href='tel:01721725017' class='call-link'>০১৭২১৭২৫০১৭</a>");
-        return;
-      }
+    function showMainApp() {
+        document.getElementById("accessGate").style.display = "none";
+        document.getElementById("mainApp").style.display = "block";
+    }
 
-      const deviceId = getDeviceId();
+    function lockAppSession() {
+        localStorage.removeItem(SAVED_CODE_KEY);
+        document.getElementById("mainApp").style.display = "none";
+        document.getElementById("accessGate").style.display = "flex";
+        document.getElementById("accessCodeInput").value = "";
+        setGateStatusHtml("অ্যাক্সেস কোড লক করা হয়েছে। পুনরায় যাচাই করুন।", "info");
+    }
 
-      try {
-        const codeRes = await fetch(`${DB_BASE_URL}/accessCodes/${encodeURIComponent(code)}.json`);
-        const isCodeActive = await codeRes.json();
+    async function fetchJson(url, options) {
+        const response = await fetch(url, options);
+        if (!response.ok) {
+            throw new Error("HTTP_" + response.status);
+        }
+        return await response.json();
+    }
 
-        if (isCodeActive !== true) {
-          showDenied();
-          return;
+    async function verifyAndBindCodeInFirebase(rawCode) {
+        const cleanCode = encodeURIComponent(rawCode.trim().toUpperCase());
+        const baseUrl = firebaseConfig.databaseURL.replace(/\/+$/, "");
+
+        if (!baseUrl || baseUrl.includes("YOUR_PROJECT")) {
+            throw new Error("MISSING_CONFIG");
         }
 
-        const lockUrl = `${DB_BASE_URL}/deviceLocks/${encodeURIComponent(code)}.json`;
-        const lockRes = await fetch(lockUrl);
-        const lockedDevice = await lockRes.json();
-
-        if (!lockedDevice) {
-          await fetch(lockUrl, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(deviceId)
-          });
-          localStorage.setItem(SAVED_CODE_KEY, code);
-          showCalculator();
-        } else if (lockedDevice === deviceId) {
-          localStorage.setItem(SAVED_CODE_KEY, code);
-          showCalculator();
-        } else {
-          showDenied(`
-            এই কোডটি অন্য একটি ডিভাইসে লক করা আছে।<br />
-            নতুন ডিভাইস অনুমোদনের জন্য যোগাযোগ করুন:<br />
-            <a href="tel:01721725017" class="call-link">০১৭২১৭২৫০১৭</a>
-          `);
+        // ১. কোডটি accessCodes এ true আছে কি না যাচাই
+        const codeData = await fetchJson(`${baseUrl}/accessCodes/${cleanCode}.json`, { cache: "no-store" });
+        if (codeData !== true) {
+            return { ok: false, reason: "INVALID_OR_DISABLED" };
         }
-      } catch (err) {
-        showDenied(`
-          নেটওয়ার্ক বা সার্ভার যাচাইয়ে সমস্যা হয়েছে।<br />
-          <a href="tel:01721725017" class="call-link">০১৭২১৭২৫০১৭</a>
-        `);
-      }
+
+        // ২. ডিভাইস আইডি যাচাই ও প্রথমবার হলে বাইন্ড করা
+        const deviceId = getOrCreateDeviceId();
+        const lockUrl = `${baseUrl}/deviceLocks/${cleanCode}.json`;
+        const existingLock = await fetchJson(lockUrl, { cache: "no-store" });
+
+        if (!existingLock) {
+            const putRes = await fetch(lockUrl, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(deviceId)
+            });
+
+            if (!putRes.ok) {
+                throw new Error("LOCK_WRITE_FAILED");
+            }
+
+            const confirmedLock = await fetchJson(lockUrl, { cache: "no-store" });
+            if (confirmedLock !== deviceId) {
+                return { ok: false, reason: "ALREADY_BOUND_OTHER_DEVICE" };
+            }
+
+            return { ok: true };
+        }
+
+        if (existingLock === deviceId) {
+            return { ok: true };
+        }
+
+        return { ok: false, reason: "ALREADY_BOUND_OTHER_DEVICE" };
     }
 
-    document.getElementById("verifyBtn").addEventListener("click", () => {
-      const inputVal = document.getElementById("accessCodeInput").value;
-      verifyAccessCode(inputVal);
-    });
+    async function handleVerifyCode(autoCode) {
+        const inputEl = document.getElementById("accessCodeInput");
+        const btnEl = document.getElementById("verifyAccessBtn");
+        const code = (autoCode || inputEl.value || "").trim().toUpperCase();
+
+        if (!code) {
+            setGateStatusHtml(buildContactHtml("দয়া করে আপনার অ্যাক্সেস কোড লিখুন। কোড পেতে কল করুন:"), "error");
+            return;
+        }
+
+        btnEl.disabled = true;
+        btnEl.textContent = "যাচাই হচ্ছে...";
+        setGateStatusHtml("Firebase ও ডিভাইস তথ্য যাচাই করা হচ্ছে...", "info");
+
+        try {
+            const result = await verifyAndBindCodeInFirebase(code);
+            if (result.ok) {
+                localStorage.setItem(SAVED_CODE_KEY, code);
+                setGateStatusHtml("", "");
+                showMainApp();
+            } else if (result.reason === "ALREADY_BOUND_OTHER_DEVICE") {
+                localStorage.removeItem(SAVED_CODE_KEY);
+                setGateStatusHtml(
+                    buildContactHtml("এই কোডটি ইতিমধ্যে অন্য একটি ফোনে ব্যবহৃত হচ্ছে। একটি কোড কেবল একটি ফোনেই চলবে। যোগাযোগ:"),
+                    "error"
+                );
+            } else {
+                localStorage.removeItem(SAVED_CODE_KEY);
+                setGateStatusHtml(
+                    buildContactHtml("এই কোডটি অনুমোদিত নয় বা বন্ধ করা হয়েছে। অনুমতির জন্য যোগাযোগ করুন:"),
+                    "error"
+                );
+            }
+        } catch (err) {
+            if (err.message === "MISSING_CONFIG") {
+                setGateStatusHtml("কোডে firebaseConfig.databaseURL এখনো সেট করা হয়নি।", "error");
+            } else {
+                setGateStatusHtml(
+                    buildContactHtml("ইন্টারনেট সংযোগ বা Firebase অনুমতি যাচাই করা যাচ্ছে না। সহায়তায় কল করুন:"),
+                    "error"
+                );
+            }
+        } finally {
+            btnEl.disabled = false;
+            btnEl.textContent = "অ্যাক্সেস যাচাই করুন";
+        }
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
-      const savedCode = localStorage.getItem(SAVED_CODE_KEY);
-      if (savedCode) {
-        document.getElementById("accessCodeInput").value = savedCode;
-        verifyAccessCode(savedCode);
-      }
+        getOrCreateDeviceId();
+        const savedCode = localStorage.getItem(SAVED_CODE_KEY);
+        if (savedCode) {
+            document.getElementById("accessCodeInput").value = savedCode;
+            handleVerifyCode(savedCode);
+        }
     });
-  </script>
+
+    const mouzasData = [
+        {
+            id: "1",
+            title: "মাহেন্দ্রা ০১",
+            lands: [
+                { rate: 23325, name: "বাড়ি", label: "বাড়ি - ২৩,৩২৫" },
+                { rate: 58701, name: "ভিটা", label: "ভিটা - ৫৮,৭০১" },
+                { rate: 4495, name: "পুকুর", label: "পুকুর - ৪,৪৯৫" },
+                { rate: 24699, name: "ধানী", label: "ধানী - ২৪,৬৯৯" },
+                { rate: 27450, name: "মাঠিয়াল", label: "মাঠিয়াল - ২৭,৪৫০" },
+                { rate: 900, name: "পতিত", label: "পতিত - ৯০০" },
+                { rate: 900, name: "বিল", label: "বিল - ৯০০" },
+                { rate: 7046, name: "বাগান", label: "বাগান - ৭,০৪৬" },
+                { rate: 8380, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ৮,৩৮০" },
+                { rate: 30000, name: "খলিয়ান", label: "খলিয়ান - ৩০,০০০" },
+                { rate: 3182, name: "খড়বন", label: "খড়বন - ৩,১৮২" },
+                { rate: 5000, name: "পুকুরপাড়", label: "পুকুরপাড় - ৫,০০০" },
+                { rate: 143362, name: "আম বাগান", label: "আম বাগান - ১,৪৩,৩৬২" }
+            ]
+        },
+        {
+            id: "2",
+            title: "স্বরূপনগর ০২",
+            lands: [
+                { rate: 31681, name: "বাড়ি", label: "বাড়ি - ৩১,৬৮১" },
+                { rate: 17645, name: "ভিটা", label: "ভিটা - ১৭,৬৪৫" },
+                { rate: 19070, name: "পুকুর", label: "পুকুর - ১৯,০৭০" },
+                { rate: 27993, name: "ধানী", label: "ধানী - ২৭,৯৯৩" },
+                { rate: 1105, name: "মাঠিয়াল", label: "মাঠিয়াল - ১,১০৫" },
+                { rate: 9222, name: "পতিত", label: "পতিত - ৯,২২২" },
+                { rate: 900, name: "বিল", label: "বিল - ৯০০" },
+                { rate: 5128, name: "বাগান", label: "বাগান - ৫,১২৮" },
+                { rate: 8212, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ৮,২১২" },
+                { rate: 13125, name: "আম বাগান", label: "আম বাগান - ১৩,১২৫" }
+            ]
+        },
+        {
+            id: "3",
+            title: "ভড়ুয়াপাড়া ০৩",
+            lands: [
+                { rate: 26186, name: "বাড়ি", label: "বাড়ি - ২৬,১৮৬" },
+                { rate: 50350, name: "ভিটা", label: "ভিটা - ৫০,৩৫০" },
+                { rate: 7333, name: "পুকুর", label: "পুকুর - ৭,৩৩৩" },
+                { rate: 24744, name: "ধানী", label: "ধানী - ২৪,৭৪৪" },
+                { rate: 45851, name: "মাঠিয়াল", label: "মাঠিয়াল - ৪৫,৮৫১" },
+                { rate: 1000, name: "পতিত", label: "পতিত - ১,০০০" },
+                { rate: 1000, name: "বিল", label: "বিল - ১,০০০" },
+                { rate: 15111, name: "বাগান", label: "বাগান - ১৫,১১১" },
+                { rate: 43607, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ৪৩,৬০৭" },
+                { rate: 5264, name: "খলিয়ান", label: "খলিয়ান - ৫,২৬৪" },
+                { rate: 26250, name: "কবরস্থান", label: "কবরস্থান - ২৬,২৫০" },
+                { rate: 2181, name: "পুকুরপাড়", label: "পুকুরপাড় - ২,১৮১" },
+                { rate: 54381, name: "আম বাগান", label: "আম বাগান - ৫৪,৩৮১" }
+            ]
+        },
+        {
+            id: "4",
+            title: "কাজিরপাড়া ০৪",
+            lands: [
+                { rate: 64051, name: "বাড়ি", label: "বাড়ি - ৬৪,০৫১" },
+                { rate: 57104, name: "ভিটা", label: "ভিটা - ৫৭,১০৪" },
+                { rate: 20481, name: "পুকুর", label: "পুকুর - ২০,৪৮১" },
+                { rate: 46848, name: "ধানী", label: "ধানী - ৪৬,৮৪৮" },
+                { rate: 1747, name: "মাঠিয়াল", label: "মাঠিয়াল - ১,৭৪৭" },
+                { rate: 800, name: "পতিত", label: "পতিত - ৮০০" },
+                { rate: 1000, name: "বিল", label: "বিল - ১,০০০" },
+                { rate: 125919, name: "বাগান", label: "বাগান - ১,২৫,৯১৯" },
+                { rate: 15473, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ১৫,৪৭৩" },
+                { rate: 1500, name: "ছনখোলা", label: "ছনখোলা - ১,৫০০" },
+                { rate: 7844, name: "আম বাগান", label: "আম বাগান - ৭,৮৪৪" }
+            ]
+        },
+        {
+            id: "5",
+            title: "ভাংড়া ০৫",
+            lands: [
+                { rate: 12195, name: "বাড়ি", label: "বাড়ি - ১২,১৯৫" },
+                { rate: 33116, name: "ভিটা", label: "ভিটা - ৩৩,১১৬" },
+                { rate: 2000, name: "পুকুর", label: "পুকুর - ২,০০০" },
+                { rate: 22598, name: "ধানী", label: "ধানী - ২২,৫৯৮" },
+                { rate: 17815, name: "মাঠিয়াল", label: "মাঠিয়াল - ১৭,৮১৫" },
+                { rate: 1000, name: "পতিত", label: "পতিত - ১,০০০" },
+                { rate: 2500, name: "বিল", label: "বিল - ২,৫০০" },
+                { rate: 2500, name: "বাগান", label: "বাগান - ২,৫০০" },
+                { rate: 13333, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ১৩,৩৩৩" },
+                { rate: 3500, name: "ডোবা", label: "ডোবা - ৩,৫০০" },
+                { rate: 91462, name: "নয়ন জুলি", label: "নয়ন জুলি - ৯১,৪৬২" },
+                { rate: 41108, name: "আম বাগান", label: "আম বাগান - ৪১,১০৮" }
+            ]
+        },
+        {
+            id: "6",
+            title: "বেলপুকুরিয়া ০৬",
+            lands: [
+                { rate: 14019, name: "বাড়ি", label: "বাড়ি - ১৪,০১৯" },
+                { rate: 46301, name: "ভিটা", label: "ভিটা - ৪৬,৩০১" },
+                { rate: 37601, name: "পুকুর", label: "পুকুর - ৩৭,৬০১" },
+                { rate: 63947, name: "ধানী", label: "ধানী - ৬৩,৯৪৭" },
+                { rate: 25629, name: "মাঠিয়াল", label: "মাঠিয়াল - ২৫,৬২৯" },
+                { rate: 5500, name: "পতিত", label: "পতিত - ৫,৫০০" },
+                { rate: 1100, name: "বিল", label: "বিল - ১,১০০" },
+                { rate: 125045, name: "বাগান", label: "বাগান - ১,২৫,০৪৫" },
+                { rate: 20000, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ২০,০০০" },
+                { rate: 36915, name: "খলিয়ান", label: "খলিয়ান - ৩৬,৯১৫" },
+                { rate: 2580, name: "ছনখোলা", label: "ছনখোলা - ২,৫৮০" }
+            ]
+        },
+        {
+            id: "7",
+            title: "জামিরা ০৭",
+            lands: [
+                { rate: 51709, name: "বাড়ি", label: "বাড়ি - ৫১,৭০৯" },
+                { rate: 55555, name: "ভিটা", label: "ভিটা - ৫৫,৫৫৫" },
+                { rate: 15198, name: "পুকুর", label: "পুকুর - ১৫,১৯৮" },
+                { rate: 27883, name: "ধানী", label: "ধানী - ২৭,৮৮৩" },
+                { rate: 7775, name: "মাঠিয়াল", label: "মাঠিয়াল - ৭,৭৭৫" },
+                { rate: 1100, name: "পতিত", label: "পতিত - ১,১০০" },
+                { rate: 1050, name: "বিল", label: "বিল - ১,০৫০" },
+                { rate: 38684, name: "বাগান", label: "বাগান - ৩৮,৬৮৪" },
+                { rate: 10294, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ১০,২৯৪" },
+                { rate: 5945, name: "খলিয়ান", label: "খলিয়ান - ৫,৯৪৫" },
+                { rate: 4971, name: "কবরস্থান", label: "কবরস্থান - ৪,৯৭১" },
+                { rate: 2827, name: "ডাংগা", label: "ডাংগা - ২,৮২৭" },
+                { rate: 75274, name: "আম বাগান", label: "আম বাগান - ৭৫,২৭৪" }
+            ]
+        },
+        {
+            id: "8",
+            title: "দিঘলকান্দী ০৮",
+            lands: [
+                { rate: 69143, name: "বাড়ি", label: "বাড়ি - ৬৯,১৪৩" },
+                { rate: 39652, name: "ভিটা", label: "ভিটা - ৩৯,৬৫২" },
+                { rate: 2506, name: "পুকুর", label: "পুকুর - ২,৫০৬" },
+                { rate: 31038, name: "ধানী", label: "ধানী - ৩১,০৩৮" },
+                { rate: 17699, name: "মাঠিয়াল", label: "মাঠিয়াল - ১৭,৬৯৯" },
+                { rate: 1055, name: "পতিত", label: "পতিত - ১,০৫৫" },
+                { rate: 1100, name: "বিল", label: "বিল - ১,১০০" },
+                { rate: 18623, name: "বাগান", label: "বাগান - ১৮,৬২৩" },
+                { rate: 5714, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ৫,৭১৪" }
+            ]
+        },
+        {
+            id: "9",
+            title: "নামাজগ্রাম ০৯",
+            lands: [
+                { rate: 60724, name: "বাড়ি", label: "বাড়ি - ৬০,৭২৪" },
+                { rate: 23252, name: "ভিটা", label: "ভিটা - ২৩,২৫২" },
+                { rate: 4054, name: "পুকুর", label: "পুকুর - ৪,০৫৪" },
+                { rate: 73511, name: "ধানী", label: "ধানী - ৭৩,৫১১" },
+                { rate: 90442, name: "মাঠিয়াল", label: "মাঠিয়াল - ৯০,৪৪২" },
+                { rate: 1100, name: "পতিত", label: "পতিত - ১,১০০" },
+                { rate: 1150, name: "বিল", label: "বিল - ১,১৫০" },
+                { rate: 36140, name: "বাগান", label: "বাগান - ৩৬,১৪০" },
+                { rate: 25000, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ২৫,০০০" },
+                { rate: 6666, name: "কবরস্থান", label: "কবরস্থান - ৬,৬৬৬" },
+                { rate: 117520, name: "আম বাগান", label: "আম বাগান - ১,১৭,৫২০" }
+            ]
+        },
+        {
+            id: "10",
+            title: "বানেশ্বর ১০",
+            lands: [
+                { rate: 307889, name: "বাড়ি", label: "বাড়ি - ৩,০৭,৮৮৯" },
+                { rate: 263700, name: "ভিটা", label: "ভিটা - ২,৬৩,৭০০" },
+                { rate: 75971, name: "পুকুর", label: "পুকুর - ৭৫,৯৭১" },
+                { rate: 153881, name: "ধানী", label: "ধানী - ১,৫৩,৮৮১" },
+                { rate: 9452, name: "মাঠিয়াল", label: "মাঠিয়াল - ৯,৪৫২" },
+                { rate: 1140, name: "পতিত", label: "পতিত - ১,১৪০" },
+                { rate: 1055, name: "বিল", label: "বিল - ১,০৫৫" },
+                { rate: 261818, name: "বাগান", label: "বাগান - ২,৬১,৮১৮" },
+                { rate: 27220, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ২৭,২২০" },
+                { rate: 42050, name: "পুকুরপাড়", label: "পুকুরপাড় - ৪২,০৫০" }
+            ]
+        },
+        {
+            id: "11",
+            title: "শিবপুর ১১",
+            lands: [
+                { rate: 149247, name: "বাড়ি", label: "বাড়ি - ১,৪৯,২৪৭" },
+                { rate: 124812, name: "ভিটা", label: "ভিটা - ১,২৪,৮১২" },
+                { rate: 62067, name: "পুকুর", label: "পুকুর - ৬২,০৬৭" },
+                { rate: 53886, name: "ধানী", label: "ধানী - ৫৩,৮৮৬" },
+                { rate: 56466, name: "মাঠিয়াল", label: "মাঠিয়াল - ৫৬,৪৬৬" },
+                { rate: 950, name: "পতিত", label: "পতিত - ৯৫০" },
+                { rate: 1000, name: "বিল", label: "বিল - ১,০০০" },
+                { rate: 60823, name: "বাগান", label: "বাগান - ৬০,৮২৩" },
+                { rate: 84765, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ৮৪,৭৬৫" },
+                { rate: 55757, name: "খলিয়ান", label: "খলিয়ান - ৫৫,৭৫৭" },
+                { rate: 41050, name: "কবরস্থান", label: "কবরস্থান - ৪১,০৫০" },
+                { rate: 92000, name: "ডোবা", label: "ডোবা - ৯২,০০০" },
+                { rate: 100313, name: "আম বাগান", label: "আম বাগান - ১,০০,৩১৩" }
+            ]
+        },
+        {
+            id: "12",
+            title: "চক বানেশ্বর ১২",
+            lands: [
+                { rate: 4275, name: "বাড়ি", label: "বাড়ি - ৪,২৭৫" },
+                { rate: 3350, name: "ভিটা", label: "ভিটা - ৩,৩৫০" },
+                { rate: 1055, name: "পুকুর", label: "পুকুর - ১,০৫৫" },
+                { rate: 18935, name: "ধানী", label: "ধানী - ১৮,৯৩৫" },
+                { rate: 1000, name: "মাঠিয়াল", label: "মাঠিয়াল - ১,০০০" },
+                { rate: 950, name: "পতিত", label: "পতিত - ৯৫০" },
+                { rate: 850, name: "বিল", label: "বিল - ৮৫০" },
+                { rate: 1775, name: "বাগান", label: "বাগান - ১,৭৭৫" },
+                { rate: 7565, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ৭,৫৬৫" },
+                { rate: 6061, name: "আম বাগান", label: "আম বাগান - ৬,০৬১" }
+            ]
+        },
+        {
+            id: "13",
+            title: "ধাদাশ ১৩",
+            lands: [
+                { rate: 11764, name: "বাড়ি", label: "বাড়ি - ১১,৭৬৪" },
+                { rate: 37047, name: "ভিটা", label: "ভিটা - ৩৭,০৪৭" },
+                { rate: 11000, name: "পুকুর", label: "পুকুর - ১১,০০০" },
+                { rate: 38208, name: "ধানী", label: "ধানী - ৩৮,২০৮" },
+                { rate: 8500, name: "মাঠিয়াল", label: "মাঠিয়াল - ৮,৫০০" },
+                { rate: 955, name: "পতিত", label: "পতিত - ৯৫৫" },
+                { rate: 1725, name: "বিল", label: "বিল - ১,৭২৫" },
+                { rate: 21052, name: "বাগান", label: "বাগান - ২১,০৫২" },
+                { rate: 2555, name: "ছনখলা", label: "ছনখলা - ২,৫৫৫" },
+                { rate: 1335, name: "কবরস্থান", label: "কবরস্থান - ১,৩৩৫" },
+                { rate: 1575, name: "ডাংগা", label: "ডাংগা - ১,৫৭৫" },
+                { rate: 11111, name: "পুকুরপাড়", label: "পুকুরপাড় - ১১,১১১" },
+                { rate: 2185, name: "লাং জংগল", label: "লাং জংগল - ২,১৮৫" },
+                { rate: 36893, name: "আম বাগান", label: "আম বাগান - ৩৬,৮৯৩" }
+            ]
+        },
+        {
+            id: "14",
+            title: "চক ধাদাশ ১৪",
+            lands: [
+                { rate: 100000, name: "বাড়ি", label: "বাড়ি - ১,০০,০০০" },
+                { rate: 22612, name: "ভিটা", label: "ভিটা - ২২,৬১২" },
+                { rate: 18556, name: "পুকুর", label: "পুকুর - ১৮,৫৫৬" },
+                { rate: 27367, name: "ধানী", label: "ধানী - ২৭,৩৬৭" },
+                { rate: 11111, name: "মাঠিয়াল", label: "মাঠিয়াল - ১১,১১১" },
+                { rate: 955, name: "পতিত", label: "পতিত - ৯৫৫" },
+                { rate: 1235, name: "বিল", label: "বিল - ১,২৩৫" },
+                { rate: 13960, name: "বাগান", label: "বাগান - ১৩,৯৬০" },
+                { rate: 9776, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ৯,৭৭৬" },
+                { rate: 4565, name: "ছনখলা", label: "ছনখলা - ৪,৫৬৫" },
+                { rate: 23255, name: "কবরস্থান", label: "কবরস্থান - ২৩,২৫৫" }
+            ]
+        },
+        {
+            id: "15",
+            title: "বিল বানেশ্বর ১৫",
+            lands: [
+                { rate: 3555, name: "বাড়ি", label: "বাড়ি - ৩,৫৫৫" },
+                { rate: 4438, name: "ভিটা", label: "ভিটা - ৪,৪৩৮" },
+                { rate: 1800, name: "পুকুর", label: "পুকুর - ১,৮০০" },
+                { rate: 28029, name: "ধানী", label: "ধানী - ২৮,০২৯" },
+                { rate: 1145, name: "মাঠিয়াল", label: "মাঠিয়াল - ১,১৪৫" },
+                { rate: 965, name: "পতিত", label: "পতিত - ৯৬৫" },
+                { rate: 1000, name: "বিল", label: "বিল - ১,০০০" },
+                { rate: 21297, name: "বাগান", label: "বাগান - ২১,২৯৭" }
+            ]
+        },
+        {
+            id: "16",
+            title: "তাড়াশ ১৬",
+            lands: [
+                { rate: 13195, name: "বাড়ি", label: "বাড়ি - ১৩,১৯৫" },
+                { rate: 20984, name: "ভিটা", label: "ভিটা - ২০,৯৮৪" },
+                { rate: 45454, name: "পুকুর", label: "পুকুর - ৪৫,৪৫৪" },
+                { rate: 14460, name: "ধানী", label: "ধানী - ১৪,৪৬০" },
+                { rate: 4100, name: "মাঠিয়াল", label: "মাঠিয়াল - ৪,১০০" },
+                { rate: 956, name: "পতিত", label: "পতিত - ৯৫৬" },
+                { rate: 845, name: "বিল", label: "বিল - ৮৪৫" },
+                { rate: 4375, name: "বাগান", label: "বাগান - ৪,৩৭৫" },
+                { rate: 2315, name: "কবরস্থান", label: "কবরস্থান - ২,৩১৫" },
+                { rate: 6106, name: "আম বাগান", label: "আম বাগান - ৬,১০৬" }
+            ]
+        },
+        {
+            id: "17",
+            title: "চক ভাংগীরপাড়া ১৭",
+            lands: [
+                { rate: 2565, name: "বাড়ি", label: "বাড়ি - ২,৫৬৫" },
+                { rate: 14238, name: "ভিটা", label: "ভিটা - ১৪,২৩৮" },
+                { rate: 1565, name: "পুকুর", label: "পুকুর - ১,৫৬৫" },
+                { rate: 22319, name: "ধানী", label: "ধানী - ২২,৩১৯" },
+                { rate: 990, name: "মাঠিয়াল", label: "মাঠিয়াল - ৯৯০" },
+                { rate: 955, name: "পতিত", label: "পতিত - ৯৫৫" },
+                { rate: 1122, name: "বিল", label: "বিল - ১,১২২" },
+                { rate: 8387, name: "খড়বন", label: "খড়বন - ৮,৩৩৭" }
+            ]
+        },
+        {
+            id: "18",
+            title: "ছত্রগাছা ১৮",
+            lands: [
+                { rate: 7452, name: "বাড়ি", label: "বাড়ি - ৭,৪৫২" },
+                { rate: 28543, name: "ভিটা", label: "ভিটা - ২৮,৫৪৩" },
+                { rate: 20202, name: "পুকুর", label: "পুকুর - ২০,২০২" },
+                { rate: 14149, name: "ধানী", label: "ধানী - ১৪,১৪৯" },
+                { rate: 7188, name: "মাঠিয়াল", label: "মাঠিয়াল - ৭,১৮৮" },
+                { rate: 865, name: "পতিত", label: "পতিত - ৮৬৫" },
+                { rate: 875, name: "বিল", label: "বিল - ৮৭৫" },
+                { rate: 5355, name: "বাগান", label: "বাগান - ৫,৩৩৫" },
+                { rate: 1355, name: "কবরস্থান", label: "কবরস্থান - ১,৩৫৫" },
+                { rate: 8006, name: "খড়বন", label: "খড়বন - ৮,০০৬" },
+                { rate: 6250, name: "আম বাগান", label: "আম বাগান - ৬,২৫০" }
+            ]
+        },
+        {
+            id: "19",
+            title: "দোমাদী ১৯",
+            lands: [
+                { rate: 7816, name: "বাড়ি", label: "বাড়ি - ৭,৮১৬" },
+                { rate: 20920, name: "ভিটা", label: "ভিটা - ২০,৯২০" },
+                { rate: 1050, name: "পুকুর", label: "পুকুর - ১,০৫০" },
+                { rate: 21379, name: "ধানী", label: "ধানী - ২১,৩৭৯" },
+                { rate: 32000, name: "মাঠিয়াল", label: "মাঠিয়াল - ৩২,০০০" },
+                { rate: 1155, name: "পতিত", label: "পতিত - ১,১৫৫" },
+                { rate: 1055, name: "বিল", label: "বিল - ১,০৫৫" },
+                { rate: 17000, name: "বাগান", label: "বাগান - ১৭,০০০" },
+                { rate: 80000, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ৮০,০০০" },
+                { rate: 2680, name: "খড়বন", label: "খড়বন - ২,৬৮০" }
+            ]
+        },
+        {
+            id: "20",
+            title: "বাশপুকুরিয়া ২০",
+            lands: [
+                { rate: 98901, name: "বাড়ি", label: "বাড়ি - ৯৮,৯০১" },
+                { rate: 33236, name: "ভিটা", label: "ভিটা - ৩৩,২৩৬" },
+                { rate: 2306, name: "পুকুর", label: "পুকুর - ২,৩০৬" },
+                { rate: 22338, name: "ধানী", label: "ধানী - ২২,৩৩৮" },
+                { rate: 11532, name: "মাঠিয়াল", label: "মাঠিয়াল - ১১,৫৩২" },
+                { rate: 1144, name: "পতিত", label: "পতিত - ১,১৪৪" },
+                { rate: 1206, name: "বিল", label: "বিল - ১,২০৬" },
+                { rate: 10008, name: "বাগান", label: "বাগান - ১০,০০৮" },
+                { rate: 128517, name: "বাঁশঝাড়", label: "বাঁশঝাড় - ১,২৮,৫১৭" },
+                { rate: 3035, name: "খড়বন", label: "খড়বন - ৩,০৩৫" },
+                { rate: 7000, name: "পুকুরপাড়", label: "পুকুরপাড় - ৭,০০০" }
+            ]
+        },
+        {
+            id: "21",
+            title: "হাতিনাদা ২১",
+            lands: [
+                { rate: 9980, name: "বাড়ি", label: "বাড়ি - ৯,৯৮০" },
+                { rate: 32694, name: "ভিটা", label: "ভিটা - ৩২,৬৯৪" },
+                { rate: 7167, name: "পুকুর", label: "পুকুর - ৭,১৬৭" },
+                { rate: 29508, name: "ধানী", label: "ধানী - ২৯,৫০৮" },
+                { rate: 31207, name: "মাঠিয়াল", label: "মাঠিয়াল - ৩১,২০৭" },
+                { rate: 1000, name: "পতিত", label: "পতিত - ১,০০০" },
+                { rate: 1175, name: "বিল", label: "বিল - ১,১৭৫" },
+                { rate: 14286, name: "বাগান", label: "বাগান - ১৪,২৮৬" }
+            ]
+        },
+        {
+            id: "22",
+            title: "দূর্গাপুর ২২",
+            lands: [
+                { rate: 9772, name: "বাড়ি", label: "বাড়ি - ৯,৭৭২" },
+                { rate: 48391, name: "ভিটা", label: "ভিটা - ৪৮,৩৯১" },
+                { rate: 8205, name: "পুকুর", label: "পুকুর - ৮,২০৫" },
+                { rate: 36638, name: "ধানী", label: "ধানী - ৩৬,৬৩৮" },
+                { rate: 40880, name: "মাঠিয়াল", label: "মাঠিয়াল - ৪০,৮৮০" },
+                { rate: 9535, name: "পতিত", label: "পতিত - ৯,৫৩৫" },
+                { rate: 1000, name: "বিল", label: "বিল - ১,০০০" },
+                { rate: 3274, name: "বাগান", label: "বাগান - ৩,২৭৪" },
+                { rate: 19880, name: "কবরস্থান", label: "কবরস্থান - ১৯,৮৮০" },
+                { rate: 32571, name: "খড়বন", label: "খড়বন - ৩২,৫৭১" },
+                { rate: 7912, name: "পুকুরপাড়", label: "পুকুরপাড় - ৭,৯১২" }
+            ]
+        }
+    ];
+
+    const appData = {};
+    mouzasData.forEach(m => {
+        appData[m.id] = [];
+    });
+
+    function toEnglishDigits(str) {
+        const bnDigits = "০১২৩৪৫৬৭৮৯";
+        return str.replace(/[০-৯]/g, d => bnDigits.indexOf(d));
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('statusToast');
+        toast.innerText = message;
+        toast.style.display = 'block';
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => {
+            toast.style.display = 'none';
+        }, 2200);
+    }
+
+    function createMouzaButtonHtml(mouza) {
+        const searchMeta = `${mouza.title} ${mouza.id} ${toEnglishDigits(mouza.title)}`;
+        return `
+            <button class="main-btn mouza-item" data-search="${searchMeta}" onclick="openModal('calcBox${mouza.id}')">
+                <span>${mouza.title}</span>
+            </button>
+        `;
+    }
+
+    function renderMouzaButtonsAndModals() {
+        const listContainer = document.getElementById('mouzaListContainer');
+        const modalsContainer = document.getElementById('dynamicModalsContainer');
+
+        let buttonsHtml = '';
+        let idx = 0;
+        let singleTurn = true;
+
+        while (idx < mouzasData.length) {
+            if (singleTurn) {
+                buttonsHtml += `<div class="btn-container">${createMouzaButtonHtml(mouzasData[idx])}</div>`;
+                idx += 1;
+                singleTurn = false;
+            } else {
+                if (idx + 1 < mouzasData.length) {
+                    buttonsHtml += `<div class="btn-row">${createMouzaButtonHtml(mouzasData[idx])}${createMouzaButtonHtml(mouzasData[idx + 1])}</div>`;
+                    idx += 2;
+                } else {
+                    buttonsHtml += `<div class="btn-container">${createMouzaButtonHtml(mouzasData[idx])}</div>`;
+                    idx += 1;
+                }
+                singleTurn = true;
+            }
+        }
+
+        let modalsHtml = '';
+
+        mouzasData.forEach(mouza => {
+            const optionsHtml = mouza.lands.map(land =>
+                `<option value="${land.rate}" data-name="${land.name}">${land.label}</option>`
+            ).join('');
+
+            modalsHtml += `
+                <div id="calcBox${mouza.id}" class="modal">
+                    <div class="modal-content">
+                        <span class="close-modal" onclick="closeModal('calcBox${mouza.id}')">&times;</span>
+                        <div class="modal-header">
+                            <h3>Mostakim Ahamed</h3>
+                            <p class="title-p">Deed Writer</p>
+                            <p class="address-p">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
+                            <p class="address-p">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
+                        </div>
+                        <div class="modal-sub-title">${mouza.title}</div>
+                        <div class="form-group">
+                            <label>জমির শ্রেণী ও বাজারমূল্য:</label>
+                            <select id="landType${mouza.id}">
+                                <option value="0" data-name="">-- জমি নির্বাচন করুন --</option>
+                                ${optionsHtml}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>পরিমাণ বা শতক:</label>
+                            <input type="number" step="any" min="0" id="multiplier${mouza.id}" placeholder="পরিমাণ লিখুন...">
+                        </div>
+                        <button class="add-btn" onclick="addLandItem('${mouza.id}')">তালিকায় যোগ করুন</button>
+                        <div class="table-responsive">
+                            <table id="landTable${mouza.id}">
+                                <thead>
+                                    <tr>
+                                        <th style="width:31%;">শ্রেণী</th>
+                                        <th style="width:23%;">দর</th>
+                                        <th style="width:14%;">পরিমাণ</th>
+                                        <th style="width:23%;">মোট মূল্য</th>
+                                        <th style="width:9%;">মুছুন</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="total-box" id="totalBox${mouza.id}">মোট বাজারমূল্য: ০ টাকা</div>
+                        <div class="fee-box" id="feeBox${mouza.id}">আদায়ের পরিমাণ: ০ টাকা</div>
+                        <div class="action-row">
+                            <button class="action-btn copy-btn" onclick="copyMouzaSummary('${mouza.id}')">📋 হিসাব কপি</button>
+                            <button class="action-btn reset-btn" onclick="resetMouzaItems('${mouza.id}')">🔄 রিসেট</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        listContainer.innerHTML = buttonsHtml;
+        modalsContainer.innerHTML = modalsHtml;
+    }
+
+    function openModal(modalId) {
+        document.getElementById(modalId).style.display = 'flex';
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = "none";
+        }
+    };
+
+    function filterMouzas() {
+        const rawInput = document.getElementById('mouzaSearchInput').value.toLowerCase().trim();
+        const normInput = toEnglishDigits(rawInput);
+        const items = document.getElementsByClassName('mouza-item');
+
+        for (let i = 0; i < items.length; i++) {
+            const searchText = items[i].getAttribute('data-search').toLowerCase();
+            const normSearchText = toEnglishDigits(searchText);
+            const parentGroup = items[i].parentElement;
+
+            if (!rawInput || searchText.includes(rawInput) || normSearchText.includes(normInput)) {
+                items[i].style.display = "";
+            } else {
+                items[i].style.display = "none";
+            }
+
+            if (parentGroup) {
+                const visibleInGroup = Array.from(parentGroup.getElementsByClassName('mouza-item'))
+                    .some(el => el.style.display !== "none");
+                parentGroup.style.display = visibleInGroup ? "" : "none";
+            }
+        }
+    }
+
+    function calculateFee(totalValue) {
+        const val = parseFloat(totalValue) || 0;
+        if (val <= 0) return 0;
+
+        let fee = 0;
+
+        if (val <= 10000) fee = 9000;
+        else if (val <= 20000) fee = 10000;
+        else if (val <= 30000) fee = 11000;
+        else if (val <= 40000) fee = 12000;
+        else if (val <= 50000) fee = 13000;
+        else if (val <= 60000) fee = 14000;
+        else if (val <= 70000) fee = 15000;
+        else if (val <= 80000) fee = 16000;
+        else if (val <= 90000) fee = 17000;
+        else if (val <= 100000) fee = 18000;
+        else if (val <= 110000) fee = 19000;
+        else if (val <= 120000) fee = 20000;
+        else if (val <= 130000) fee = 21500;
+        else if (val <= 140000) fee = 23000;
+        else if (val <= 150000) fee = 24500;
+        else if (val <= 160000) fee = 26000;
+        else if (val <= 170000) fee = 27000;
+        else if (val <= 180000) fee = 28000;
+        else if (val <= 190000) fee = 29500;
+        else if (val <= 205000) fee = 30500;
+        else if (val <= 305000) fee = val * 0.16;
+        else if (val <= 405000) fee = val * 0.155;
+        else if (val <= 505000) fee = val * 0.15;
+        else if (val <= 705000) fee = val * 0.145;
+        else if (val <= 1000000) fee = val * 0.135;
+        else if (val <= 2000000) fee = val * 0.12;
+        else if (val <= 5000000) fee = val * 0.115;
+        else fee = val * 0.105;
+
+        return Math.round(fee);
+    }
+
+    function calculateBontonFee() {
+        const bigha = parseFloat(document.getElementById('bontonBigha').value) || 0;
+        const feeBox = document.getElementById('bontonFeeBox');
+
+        if (bigha <= 0) {
+            feeBox.innerHTML = "সমিতি: ০ টাকা<br>অফিস: ০ টাকা<br><strong>মোট আদায়: ০ টাকা</strong>";
+            return;
+        }
+
+        let somiti = 0;
+        let ofis = 0;
+
+        if (bigha <= 1) {
+            somiti = 3000;
+            ofis = 5000;
+        } else if (bigha <= 2) {
+            somiti = 5000;
+            ofis = 5000;
+        } else if (bigha <= 3) {
+            somiti = 7000;
+            ofis = 5000;
+        } else if (bigha <= 5) {
+            somiti = 10000;
+            ofis = 7000;
+        } else {
+            const extraBigha = bigha - 5;
+            somiti = 10000 + (extraBigha * 1500);
+            ofis = 7000;
+        }
+
+        const total = somiti + ofis;
+
+        feeBox.innerHTML = `সমিতি: ${Math.round(somiti).toLocaleString('en-IN')} টাকা<br>
+                            অফিস: ${Math.round(ofis).toLocaleString('en-IN')} টাকা<br>
+                            <strong>মোট আদায়: ${Math.round(total).toLocaleString('en-IN')} টাকা</strong>`;
+    }
+
+    function calculateSafKoblaFee() {
+        const val = parseFloat(document.getElementById('safValueInput').value) || 0;
+        const feeBox = document.getElementById('safFeeBox');
+
+        if (val <= 0) {
+            feeBox.innerText = "আদায়ের পরিমাণ: ০ টাকা";
+            return;
+        }
+
+        const fee = calculateFee(val);
+        feeBox.innerText = `আদায়ের পরিমাণ: ${fee.toLocaleString('en-IN')} টাকা`;
+    }
+
+    function calculateHebaFee() {
+        const sotok = parseFloat(document.getElementById('hebaSotok').value) || 0;
+        const feeBox = document.getElementById('hebaFeeBox');
+
+        if (sotok <= 0) {
+            feeBox.innerText = "আদায়ের পরিমাণ: ০ টাকা";
+            return;
+        }
+
+        let fee = 0;
+
+        if (sotok <= 3) {
+            fee = 8000;
+        } else if (sotok <= 7) {
+            fee = 10000;
+        } else if (sotok <= 11) {
+            fee = 13000;
+        } else if (sotok <= 17) {
+            fee = 15000;
+        } else if (sotok <= 22) {
+            fee = 17000;
+        } else if (sotok <= 27) {
+            fee = 19000;
+        } else if (sotok <= 33) {
+            fee = 20000;
+        } else {
+            const extraSotok = sotok - 33;
+            fee = 20000 + (extraSotok * 500);
+        }
+
+        feeBox.innerText = `আদায়ের পরিমাণ: ${Math.round(fee).toLocaleString('en-IN')} টাকা`;
+    }
+
+    function addLandItem(id) {
+        const select = document.getElementById('landType' + id);
+        const input = document.getElementById('multiplier' + id);
+
+        const unitPrice = parseFloat(select.value) || 0;
+        const landName = select.options[select.selectedIndex].getAttribute('data-name');
+        const quantity = parseFloat(input.value) || 0;
+
+        if (unitPrice === 0 || !landName) {
+            alert('দয়া করে সঠিক জমির শ্রেণী নির্বাচন করুন।');
+            return;
+        }
+        if (quantity <= 0) {
+            alert('দয়া করে সঠিক পরিমাণ বা শতক লিখুন।');
+            return;
+        }
+
+        const totalPrice = unitPrice * quantity;
+
+        appData[id].push({
+            name: landName,
+            rate: unitPrice,
+            qty: quantity,
+            total: totalPrice
+        });
+
+        select.value = "0";
+        input.value = "";
+
+        renderTable(id);
+    }
+
+    function deleteItem(id, index) {
+        appData[id].splice(index, 1);
+        renderTable(id);
+    }
+
+    function resetMouzaItems(id) {
+        if (appData[id].length === 0) return;
+        appData[id] = [];
+        renderTable(id);
+        showToast("তালিকা রিসেট করা হয়েছে");
+    }
+
+    function copyTextToClipboard(textToCopy) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(textToCopy)
+                .then(() => showToast("হিসাব কপি করা হয়েছে"))
+                .catch(() => fallbackCopy(textToCopy));
+        } else {
+            fallbackCopy(textToCopy);
+        }
+    }
+
+    function copyMouzaSummary(id) {
+        const mouza = mouzasData.find(m => m.id === id);
+        const items = appData[id] || [];
+        const grandTotal = items.reduce((sum, item) => sum + item.total, 0);
+        const fee = calculateFee(grandTotal);
+
+        const lines = [
+            `মৌজা: ${mouza ? mouza.title : ''}`,
+            ...items.map((it, idx) => `${idx + 1}. ${it.name} (${it.qty} শতক × ${it.rate.toLocaleString('en-IN')}) = ${Math.round(it.total).toLocaleString('en-IN')} টাকা`),
+            `মোট বাজারমূল্য: ${Math.round(grandTotal).toLocaleString('en-IN')} টাকা`,
+            `আদায়ের পরিমাণ: ${fee.toLocaleString('en-IN')} টাকা`
+        ];
+
+        copyTextToClipboard(lines.join('\n'));
+    }
+
+    function fallbackCopy(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        textarea.setAttribute('readonly', '');
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast("হিসাব কপি করা হয়েছে");
+    }
+
+    function renderTable(id) {
+        const tbody = document.querySelector('#landTable' + id + ' tbody');
+        tbody.innerHTML = '';
+
+        let grandTotal = 0;
+
+        appData[id].forEach((item, index) => {
+            grandTotal += item.total;
+            const row = `<tr>
+                <td>${item.name}</td>
+                <td>${item.rate.toLocaleString('en-IN')}</td>
+                <td>${item.qty}</td>
+                <td>${Math.round(item.total).toLocaleString('en-IN')}</td>
+                <td><button class="del-btn" onclick="deleteItem('${id}', ${index})">×</button></td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+
+        const totalBox = document.getElementById('totalBox' + id);
+        const feeBox = document.getElementById('feeBox' + id);
+
+        if (totalBox) {
+            totalBox.innerText = `মোট বাজারমূল্য: ${Math.round(grandTotal).toLocaleString('en-IN')} টাকা`;
+        }
+
+        if (feeBox) {
+            const calculatedFee = calculateFee(grandTotal);
+            feeBox.innerText = `আদায়ের পরিমাণ: ${calculatedFee.toLocaleString('en-IN')} টাকা`;
+        }
+    }
+
+    renderMouzaButtonsAndModals();
+</script>
+
 </body>
 </html>
