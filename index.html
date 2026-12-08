@@ -426,7 +426,7 @@
 </head>
 <body>
 
-<!-- Firebase অ্যাক্সেস যাচাই স্ক্রিন -->
+<!-- Firebase অ্যাক্সেস যাচাই ও তথ্য পূরণ স্ক্রিন -->
 <div id="accessGate">
     <div class="gate-card">
         <div class="modal-header">
@@ -435,12 +435,24 @@
             <p class="address-p">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
             <p class="address-p">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
         </div>
-        <div class="gate-title">অ্যাক্সেস যাচাইকরণ</div>
+        <div class="gate-title">তথ্য পূরণ ও অ্যাক্সেস যাচাইকরণ</div>
+        <div class="form-group">
+            <label>আপনার নাম:</label>
+            <input type="text" id="userNameInput" placeholder="আপনার পুরো নাম লিখুন" autocomplete="name">
+        </div>
+        <div class="form-group">
+            <label>সনদ নম্বর:</label>
+            <input type="text" id="userSanadInput" placeholder="যেমন: ১৯৮ বা ২০৫" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label>ফোন নম্বর:</label>
+            <input type="tel" id="userPhoneInput" placeholder="যেমন: ০১৭XXXXXXXX" autocomplete="tel">
+        </div>
         <div class="form-group">
             <label>আপনার অনুমোদিত অ্যাক্সেস কোড লিখুন:</label>
             <input type="text" id="accessCodeInput" placeholder="যেমন: PUTHIA198" autocomplete="off">
         </div>
-        <button class="add-btn" id="verifyAccessBtn" onclick="handleVerifyCode()">অ্যাক্সেস যাচাই করুন</button>
+        <button class="add-btn" id="verifyAccessBtn" onclick="handleVerifyCode()">তথ্য সংরক্ষণ ও অ্যাক্সেস নিন</button>
         <div id="gateStatusBox" class="gate-status"></div>
     </div>
 </div>
@@ -448,11 +460,11 @@
 <!-- মূল অ্যাপ -->
 <div id="mainApp">
     <div class="container">
-        <div class="header">
-            <h2>Mostakim Ahamed</h2>
-            <p><strong>Deed Writer</strong></p>
-            <p>সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
-            <p>সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
+        <div class="header" id="mainHeaderBanner">
+            <h2 id="userDisplayName">Mostakim Ahamed</h2>
+            <p><strong id="userDisplayRole">Deed Writer</strong></p>
+            <p id="userDisplayOffice">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
+            <p id="userDisplaySanadPhone">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
         </div>
 
         <!-- ১টি সিঙ্গেল -> ২টি পাশাপাশি প্যাটার্ন -->
@@ -549,6 +561,14 @@
     const SUPPORT_PHONE_DISPLAY = "০১৭২১৭২৫০১৭";
     const SUPPORT_PHONE_HREF = "tel:01721725017";
 
+    const DEFAULT_USER_PROFILE = {
+        name: "Mostakim Ahamed",
+        role: "Deed Writer",
+        office: "সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী",
+        sanad: "১৯৮",
+        phone: SUPPORT_PHONE_DISPLAY
+    };
+
     // My Mowja Pro - Firebase Realtime Database Configuration
     const firebaseConfig = {
         apiKey: "AIzaSyAUwBKBmI7E1JH9cJyfjDuf9PE3kGKVRLI",
@@ -562,7 +582,18 @@
     };
 
     const SAVED_CODE_KEY = "mostakim_mouza_access_code";
+    const SAVED_PROFILE_KEY = "mostakim_mouza_user_profile";
     const DEVICE_ID_KEY = "mostakim_mouza_device_id";
+
+    function toEnglishDigits(str) {
+        const bnDigits = "০১২৩৪৫৬৭৮৯";
+        return String(str || "").replace(/[০-৯]/g, d => bnDigits.indexOf(d));
+    }
+
+    function sanitizeTelHref(phoneText) {
+        const engDigits = toEnglishDigits(phoneText).replace(/[^0-9+]/g, "");
+        return engDigits ? `tel:${engDigits}` : SUPPORT_PHONE_HREF;
+    }
 
     function getOrCreateDeviceId() {
         let deviceId = localStorage.getItem(DEVICE_ID_KEY);
@@ -577,6 +608,24 @@
         return deviceId;
     }
 
+    function applyUserProfileToHeader(profileData) {
+        const displayPhone = (profileData && profileData.phone) ? profileData.phone : DEFAULT_USER_PROFILE.phone;
+        const telHref = sanitizeTelHref(displayPhone);
+        const profile = {
+            name: (profileData && profileData.name) ? profileData.name : DEFAULT_USER_PROFILE.name,
+            role: (profileData && profileData.role) ? profileData.role : DEFAULT_USER_PROFILE.role,
+            office: (profileData && profileData.office) ? profileData.office : DEFAULT_USER_PROFILE.office,
+            sanad: (profileData && profileData.sanad) ? profileData.sanad : DEFAULT_USER_PROFILE.sanad,
+            phone: displayPhone
+        };
+
+        document.getElementById("userDisplayName").textContent = profile.name;
+        document.getElementById("userDisplayRole").textContent = profile.role;
+        document.getElementById("userDisplayOffice").textContent = profile.office;
+        document.getElementById("userDisplaySanadPhone").innerHTML =
+            `সনদ নং ${profile.sanad} | যোগাযোগ: <a href="${telHref}" class="phone-link">${profile.phone}</a>`;
+    }
+
     function setGateStatusHtml(html, type) {
         const box = document.getElementById("gateStatusBox");
         box.innerHTML = html;
@@ -587,7 +636,8 @@
         return `${prefixText} <a href="${SUPPORT_PHONE_HREF}" class="phone-link">${SUPPORT_PHONE_DISPLAY}</a>`;
     }
 
-    function showMainApp() {
+    function showMainApp(profileData) {
+        applyUserProfileToHeader(profileData);
         document.getElementById("accessGate").style.display = "none";
         document.getElementById("mainApp").style.display = "block";
     }
@@ -600,7 +650,41 @@
         return await response.json();
     }
 
-    async function verifyAndBindCodeInFirebase(rawCode) {
+    async function fetchUserProfileForCode(baseUrl, cleanCode) {
+        try {
+            const profile = await fetchJson(`${baseUrl}/codeProfiles/${cleanCode}.json`, { cache: "no-store" });
+            return profile && typeof profile === "object" ? profile : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function saveUserProfileForCode(baseUrl, cleanCode, profilePayload, deviceId) {
+        const profileUrl = `${baseUrl}/codeProfiles/${cleanCode}.json`;
+        const bodyData = {
+            name: profilePayload.name,
+            role: DEFAULT_USER_PROFILE.role,
+            office: DEFAULT_USER_PROFILE.office,
+            sanad: profilePayload.sanad,
+            phone: profilePayload.phone || SUPPORT_PHONE_DISPLAY,
+            deviceId: deviceId,
+            updatedAt: new Date().toISOString()
+        };
+
+        const putRes = await fetch(profileUrl, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bodyData)
+        });
+
+        if (!putRes.ok) {
+            throw new Error("PROFILE_WRITE_FAILED");
+        }
+
+        return bodyData;
+    }
+
+    async function verifyAndBindCodeInFirebase(rawCode, submittedForm) {
         const cleanCode = encodeURIComponent(rawCode.trim().toUpperCase());
         const baseUrl = firebaseConfig.databaseURL.replace(/\/+$/, "");
 
@@ -634,37 +718,71 @@
             if (confirmedLock !== deviceId) {
                 return { ok: false, reason: "ALREADY_BOUND_OTHER_DEVICE" };
             }
-
-            return { ok: true };
+        } else if (existingLock !== deviceId) {
+            return { ok: false, reason: "ALREADY_BOUND_OTHER_DEVICE" };
         }
 
-        if (existingLock === deviceId) {
-            return { ok: true };
+        // ৩. ফর্মের তথ্য থাকলে Firebase-এ সংরক্ষণ, নাহলে সংরক্ষিত প্রোফাইল আনা
+        let profileData = null;
+        if (submittedForm && submittedForm.name && submittedForm.sanad) {
+            profileData = await saveUserProfileForCode(baseUrl, cleanCode, submittedForm, deviceId);
+        } else {
+            profileData = await fetchUserProfileForCode(baseUrl, cleanCode);
         }
 
-        return { ok: false, reason: "ALREADY_BOUND_OTHER_DEVICE" };
+        return { ok: true, profileData };
     }
 
     async function handleVerifyCode(autoCode) {
-        const inputEl = document.getElementById("accessCodeInput");
+        const codeEl = document.getElementById("accessCodeInput");
+        const nameEl = document.getElementById("userNameInput");
+        const sanadEl = document.getElementById("userSanadInput");
+        const phoneEl = document.getElementById("userPhoneInput");
         const btnEl = document.getElementById("verifyAccessBtn");
-        const code = (autoCode || inputEl.value || "").trim().toUpperCase();
+
+        const isAuto = Boolean(autoCode);
+        const code = (autoCode || codeEl.value || "").trim().toUpperCase();
+        const name = (nameEl.value || "").trim();
+        const sanad = (sanadEl.value || "").trim();
+        const phone = (phoneEl.value || "").trim();
 
         if (!code) {
             setGateStatusHtml(buildContactHtml("দয়া করে আপনার অ্যাক্সেস কোড লিখুন। কোড পেতে কল করুন:"), "error");
             return;
         }
 
+        if (!isAuto) {
+            if (!name) {
+                setGateStatusHtml("দয়া করে আপনার নাম লিখুন।", "error");
+                return;
+            }
+            if (!sanad) {
+                setGateStatusHtml("দয়া করে আপনার সনদ নম্বর লিখুন।", "error");
+                return;
+            }
+            if (!phone) {
+                setGateStatusHtml("দয়া করে আপনার ফোন নম্বর লিখুন।", "error");
+                return;
+            }
+        }
+
         btnEl.disabled = true;
         btnEl.textContent = "যাচাই হচ্ছে...";
-        setGateStatusHtml("Firebase ও ডিভাইস তথ্য যাচাই করা হচ্ছে...", "info");
+        setGateStatusHtml("তথ্য, কোড ও ডিভাইস যাচাই করা হচ্ছে...", "info");
 
         try {
-            const result = await verifyAndBindCodeInFirebase(code);
+            const formPayload = (!isAuto && name && sanad) ? { name, sanad, phone } : null;
+            const result = await verifyAndBindCodeInFirebase(code, formPayload);
+
             if (result.ok) {
                 localStorage.setItem(SAVED_CODE_KEY, code);
+                if (result.profileData) {
+                    localStorage.setItem(SAVED_PROFILE_KEY, JSON.stringify(result.profileData));
+                } else {
+                    localStorage.removeItem(SAVED_PROFILE_KEY);
+                }
                 setGateStatusHtml("", "");
-                showMainApp();
+                showMainApp(result.profileData);
             } else if (result.reason === "ALREADY_BOUND_OTHER_DEVICE") {
                 localStorage.removeItem(SAVED_CODE_KEY);
                 setGateStatusHtml(
@@ -689,12 +807,22 @@
             }
         } finally {
             btnEl.disabled = false;
-            btnEl.textContent = "অ্যাক্সেস যাচাই করুন";
+            btnEl.textContent = "তথ্য সংরক্ষণ ও অ্যাক্সেস নিন";
         }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
         getOrCreateDeviceId();
+        const savedProfileRaw = localStorage.getItem(SAVED_PROFILE_KEY);
+        if (savedProfileRaw) {
+            try {
+                const parsed = JSON.parse(savedProfileRaw);
+                if (parsed.name) document.getElementById("userNameInput").value = parsed.name;
+                if (parsed.sanad) document.getElementById("userSanadInput").value = parsed.sanad;
+                if (parsed.phone) document.getElementById("userPhoneInput").value = parsed.phone;
+                applyUserProfileToHeader(parsed);
+            } catch (e) {}
+        }
         const savedCode = localStorage.getItem(SAVED_CODE_KEY);
         if (savedCode) {
             document.getElementById("accessCodeInput").value = savedCode;
@@ -1079,11 +1207,6 @@
     mouzasData.forEach(m => {
         appData[m.id] = [];
     });
-
-    function toEnglishDigits(str) {
-        const bnDigits = "০১২৩৪৫৬৭৮৯";
-        return str.replace(/[০-৯]/g, d => bnDigits.indexOf(d));
-    }
 
     function showToast(message) {
         const toast = document.getElementById('statusToast');
