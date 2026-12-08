@@ -430,10 +430,10 @@
 <div id="accessGate">
     <div class="gate-card">
         <div class="modal-header">
-            <h3>Mostakim Ahamed</h3>
-            <p class="title-p">Deed Writer</p>
-            <p class="address-p">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
-            <p class="address-p">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
+            <h3 class="dynamic-user-name">Mostakim Ahamed</h3>
+            <p class="title-p"><strong class="dynamic-user-role">Deed Writer</strong></p>
+            <p class="address-p dynamic-user-office">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
+            <p class="address-p dynamic-user-sanad-phone">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
         </div>
         <div class="gate-title">তথ্য পূরণ ও অ্যাক্সেস যাচাইকরণ</div>
         <div class="form-group">
@@ -495,10 +495,10 @@
     <div class="modal-content">
         <span class="close-modal" onclick="closeModal('bontonBox')">&times;</span>
         <div class="modal-header">
-            <h3>Mostakim Ahamed</h3>
-            <p class="title-p">Deed Writer</p>
-            <p class="address-p">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
-            <p class="address-p">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
+            <h3 class="dynamic-user-name">Mostakim Ahamed</h3>
+            <p class="title-p"><strong class="dynamic-user-role">Deed Writer</strong></p>
+            <p class="address-p dynamic-user-office">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
+            <p class="address-p dynamic-user-sanad-phone">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
         </div>
         <div class="modal-sub-title">বন্টন দলিল আদায়</div>
         <div class="form-group">
@@ -518,10 +518,10 @@
     <div class="modal-content">
         <span class="close-modal" onclick="closeModal('safKoblaBox')">&times;</span>
         <div class="modal-header">
-            <h3>Mostakim Ahamed</h3>
-            <p class="title-p">Deed Writer</p>
-            <p class="address-p">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
-            <p class="address-p">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
+            <h3 class="dynamic-user-name">Mostakim Ahamed</h3>
+            <p class="title-p"><strong class="dynamic-user-role">Deed Writer</strong></p>
+            <p class="address-p dynamic-user-office">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
+            <p class="address-p dynamic-user-sanad-phone">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
         </div>
         <div class="modal-sub-title">সাফ কবলা দলিলের আদায়</div>
         <div class="form-group">
@@ -539,10 +539,10 @@
     <div class="modal-content">
         <span class="close-modal" onclick="closeModal('hebaBox')">&times;</span>
         <div class="modal-header">
-            <h3>Mostakim Ahamed</h3>
-            <p class="title-p">Deed Writer</p>
-            <p class="address-p">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
-            <p class="address-p">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
+            <h3 class="dynamic-user-name">Mostakim Ahamed</h3>
+            <p class="title-p"><strong class="dynamic-user-role">Deed Writer</strong></p>
+            <p class="address-p dynamic-user-office">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
+            <p class="address-p dynamic-user-sanad-phone">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
         </div>
         <div class="modal-sub-title">হেবা ঘোষণা দলিলের আদায়</div>
         <div class="form-group">
@@ -619,11 +619,30 @@
             phone: displayPhone
         };
 
-        document.getElementById("userDisplayName").textContent = profile.name;
-        document.getElementById("userDisplayRole").textContent = profile.role;
-        document.getElementById("userDisplayOffice").textContent = profile.office;
-        document.getElementById("userDisplaySanadPhone").innerHTML =
-            `সনদ নং ${profile.sanad} | যোগাযোগ: <a href="${telHref}" class="phone-link">${profile.phone}</a>`;
+        const sanadPhoneHtml = `সনদ নং ${profile.sanad} | যোগাযোগ: <a href="${telHref}" class="phone-link">${profile.phone}</a>`;
+
+        const mainNameEl = document.getElementById("userDisplayName");
+        const mainRoleEl = document.getElementById("userDisplayRole");
+        const mainOfficeEl = document.getElementById("userDisplayOffice");
+        const mainSanadPhoneEl = document.getElementById("userDisplaySanadPhone");
+
+        if (mainNameEl) mainNameEl.textContent = profile.name;
+        if (mainRoleEl) mainRoleEl.textContent = profile.role;
+        if (mainOfficeEl) mainOfficeEl.textContent = profile.office;
+        if (mainSanadPhoneEl) mainSanadPhoneEl.innerHTML = sanadPhoneHtml;
+
+        document.querySelectorAll(".dynamic-user-name").forEach(el => {
+            el.textContent = profile.name;
+        });
+        document.querySelectorAll(".dynamic-user-role").forEach(el => {
+            el.textContent = profile.role;
+        });
+        document.querySelectorAll(".dynamic-user-office").forEach(el => {
+            el.textContent = profile.office;
+        });
+        document.querySelectorAll(".dynamic-user-sanad-phone").forEach(el => {
+            el.innerHTML = sanadPhoneHtml;
+        });
     }
 
     function setGateStatusHtml(html, type) {
@@ -810,25 +829,6 @@
             btnEl.textContent = "তথ্য সংরক্ষণ ও অ্যাক্সেস নিন";
         }
     }
-
-    window.addEventListener("DOMContentLoaded", () => {
-        getOrCreateDeviceId();
-        const savedProfileRaw = localStorage.getItem(SAVED_PROFILE_KEY);
-        if (savedProfileRaw) {
-            try {
-                const parsed = JSON.parse(savedProfileRaw);
-                if (parsed.name) document.getElementById("userNameInput").value = parsed.name;
-                if (parsed.sanad) document.getElementById("userSanadInput").value = parsed.sanad;
-                if (parsed.phone) document.getElementById("userPhoneInput").value = parsed.phone;
-                applyUserProfileToHeader(parsed);
-            } catch (e) {}
-        }
-        const savedCode = localStorage.getItem(SAVED_CODE_KEY);
-        if (savedCode) {
-            document.getElementById("accessCodeInput").value = savedCode;
-            handleVerifyCode(savedCode);
-        }
-    });
 
     const mouzasData = [
         {
@@ -1264,10 +1264,10 @@
                     <div class="modal-content">
                         <span class="close-modal" onclick="closeModal('calcBox${mouza.id}')">&times;</span>
                         <div class="modal-header">
-                            <h3>Mostakim Ahamed</h3>
-                            <p class="title-p">Deed Writer</p>
-                            <p class="address-p">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
-                            <p class="address-p">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
+                            <h3 class="dynamic-user-name">Mostakim Ahamed</h3>
+                            <p class="title-p"><strong class="dynamic-user-role">Deed Writer</strong></p>
+                            <p class="address-p dynamic-user-office">সাব-রেজিস্ট্রি অফিস পুঠিয়া, রাজশাহী</p>
+                            <p class="address-p dynamic-user-sanad-phone">সনদ নং ১৯৮ | যোগাযোগ: <a href="tel:01721725017" class="phone-link">০১৭২১৭২৫০১৭</a></p>
                         </div>
                         <div class="modal-sub-title">${mouza.title}</div>
                         <div class="form-group">
@@ -1585,6 +1585,25 @@
     }
 
     renderMouzaButtonsAndModals();
+
+    window.addEventListener("DOMContentLoaded", () => {
+        getOrCreateDeviceId();
+        const savedProfileRaw = localStorage.getItem(SAVED_PROFILE_KEY);
+        if (savedProfileRaw) {
+            try {
+                const parsed = JSON.parse(savedProfileRaw);
+                if (parsed.name) document.getElementById("userNameInput").value = parsed.name;
+                if (parsed.sanad) document.getElementById("userSanadInput").value = parsed.sanad;
+                if (parsed.phone) document.getElementById("userPhoneInput").value = parsed.phone;
+                applyUserProfileToHeader(parsed);
+            } catch (e) {}
+        }
+        const savedCode = localStorage.getItem(SAVED_CODE_KEY);
+        if (savedCode) {
+            document.getElementById("accessCodeInput").value = savedCode;
+            handleVerifyCode(savedCode);
+        }
+    });
 </script>
 
 </body>
