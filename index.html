@@ -78,18 +78,6 @@
         .modal-header .phone-link {
             color: #ffffff;
         }
-        .logout-mini-btn {
-            margin-top: 12px;
-            background: rgba(41, 0, 20, 0.75);
-            color: #fff5f8;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 7px 12px;
-            font-size: 12px;
-            font-weight: bold;
-            border-radius: 10px;
-            cursor: pointer;
-            width: 100%;
-        }
 
         #mainApp {
             display: none;
@@ -484,8 +472,6 @@
 
         <!-- মৌজা বাটন লিস্ট -->
         <div id="mouzaListContainer"></div>
-
-        <button class="logout-mini-btn" onclick="lockAppSession()">🔒 অ্যাক্সেস কোড পরিবর্তন / লক করুন</button>
     </div>
 </div>
 
@@ -604,14 +590,6 @@
     function showMainApp() {
         document.getElementById("accessGate").style.display = "none";
         document.getElementById("mainApp").style.display = "block";
-    }
-
-    function lockAppSession() {
-        localStorage.removeItem(SAVED_CODE_KEY);
-        document.getElementById("mainApp").style.display = "none";
-        document.getElementById("accessGate").style.display = "flex";
-        document.getElementById("accessCodeInput").value = "";
-        setGateStatusHtml("অ্যাক্সেস কোড লক করা হয়েছে। পুনরায় যাচাই করুন।", "info");
     }
 
     async function fetchJson(url, options) {
